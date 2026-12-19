@@ -73,6 +73,13 @@ def brake_pump_hysteresis(apply_brake, apply_brake_last, last_pump_ts, ts):
   return pump_on, last_pump_ts
 
 
+def compute_nidec_alt_pcm_gas(accel, params):
+  # PCM_GAS acts as a limit on how much throttle the PCM may use to reach PCM_SPEED.
+  # Follow the stock camera: low limit while holding speed, no limit when real acceleration is wanted.
+  gas_raw = np.interp(accel, params.NIDEC_ALT_GAS_BP, params.NIDEC_ALT_GAS_V)
+  return int(min(2 * int(gas_raw / 2), params.NIDEC_GAS_MAX))  # stock only sends even values
+
+
 def process_hud_alert(hud_alert):
   alert_fcw = False
   alert_steer_required = False
@@ -171,7 +178,7 @@ class CarController(CarControllerBase):
                      np.clip(CS.out.vEgo + 0.0, 0.0, 100.0),
                      np.clip(CS.out.vEgo + 5.0, 0.0, 100.0)]
       pcm_speed = float(np.interp(gas - brake, pcm_speed_BP, pcm_speed_V))
-      pcm_accel = int(1.0 * self.params.NIDEC_GAS_MAX)
+      pcm_accel = compute_nidec_alt_pcm_gas(accel, self.params)
     else:
       pcm_speed_V = [0.0,
                      np.clip(CS.out.vEgo - 2.0, 0.0, 100.0),

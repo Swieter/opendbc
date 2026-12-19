@@ -27,6 +27,12 @@ class CarControllerParams:
   NIDEC_MAX_ACCEL_BP = [0.0, 4.0, 10., 20.]
 
   NIDEC_GAS_MAX = 198  # 0xc6
+  # PCM_GAS for cars with NIDEC_ALT_PCM_ACCEL (Odyssey), by requested acceleration (m/s^2).
+  # The stock camera sends ~40-60 while holding a gap, ~80 for a gentle speed up and
+  # 198 (no limit) when the lead pulls away. Sending 198 all the time makes the
+  # 9 speed kick down on small speed target changes.
+  NIDEC_ALT_GAS_BP = [0.0, 0.2, 0.4]
+  NIDEC_ALT_GAS_V = [46, 80, 198]
   NIDEC_BRAKE_MAX = 1024 // 4
 
   BOSCH_ACCEL_MIN = -3.5  # m/s^2
